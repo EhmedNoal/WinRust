@@ -121,6 +121,7 @@ pub(super) fn load_rows(h: HWND, dir: PathBuf, seen: Option<std::time::SystemTim
         if !NAV.load(Relaxed) { st.hist.visit(dir.clone()); }
         (st.list, st.main_list, st.glist, st.tab, st.edit, st.active, st.rows.len())
     });
+    cloud::enter(&dir, same); // before the columns are laid out
     if !desk() {
         unsafe {
             if grouped_icons { ShowWindow(main_list, SW_HIDE); ShowWindow(glist, SW_SHOW); }

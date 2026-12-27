@@ -65,7 +65,7 @@ mod finding;
 mod edits;
 mod clipboard_file;
 mod clipcue; // the cue on files waiting on the clipboard: cut = dimmed icon, copy = outline (#681)
-mod share; mod ownstyle; // ownstyle: the file manager's own theme (#1426)
+mod share; mod cloud; mod ownstyle; // cloud: the Status column of synced folders; ownstyle: the file manager's own theme (#1426)
 mod thumbq; // which picture is made next: the rows on screen first
 mod viewmode; mod compact; // compact (#1786): "Decrease space between items", spacing numbers, pure and tested
 mod folder_dates; mod folders; // each folder's sort order, view and how often it is opened

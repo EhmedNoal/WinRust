@@ -74,7 +74,7 @@ pub(crate) unsafe extern "system" fn hdr_sub(h: HWND, m: u32, wp: WPARAM, lp: LP
             let mut ht: HDHITTESTINFO = std::mem::zeroed();
             ht.pt = POINT { x: (lp & 0xFFFF) as i16 as i32, y: ((lp >> 16) & 0xFFFF) as i16 as i32 };
             SendMessageW(h, HDM_HITTEST, 0, &mut ht as *mut _ as isize);
-            if ht.flags & HHT_ONDIVIDER != 0 {
+            if ht.flags & (HHT_ONDIVIDER | HHT_ONDIVOPEN) != 0 { // ONDIVOPEN: beside the hidden Status column
                 let list = GetParent(h);
                 let k = ht.iItem;
                 if m == WM_LBUTTONDOWN && (0..3).contains(&k) && columns_resizable(list) {

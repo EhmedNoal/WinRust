@@ -165,7 +165,7 @@ pub unsafe fn list_draw(lp: LPARAM) -> LRESULT {
             // dividers over the whole body so they pass over the rows too, aligned with the header separators.
             let cw = get_metrics().1;
             let mut x = 0;
-            for w in cw {
+            for w in cw.into_iter().chain([crate::cloud::width(columns_right(cr.right))]) {
                 x += w;
                 if x > 1 && x <= cr.right { fill(dc, rc(x - 1, top, x, cr.bottom), pal().line, 0); }
             }
@@ -279,6 +279,7 @@ pub unsafe fn list_draw(lp: LPARAM) -> LRESULT {
                 let capacity = if drives { drive_text(&name, 3) } else { size_text(size) };
                 text(dc, &capacity, rc(x[3] + sc(10), pill.top, x[3] + cw[3] - sc(14), pill.bottom), dim, DT_LEFT);
             }
+            if crate::cloud::width(right) > 0 { crate::cloud::paint(list, dc, rc(x[3] + cw[3], pill.top, right, pill.bottom), &name, dim); }
             SelectObject(dc, of);
             CDRF_SKIPDEFAULT as isize
         }

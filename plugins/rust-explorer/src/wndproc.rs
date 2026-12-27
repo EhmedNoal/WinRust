@@ -283,7 +283,7 @@ pub(crate) unsafe extern "system" fn proc(h: HWND, m: u32, wp: WPARAM, lp: LPARA
                 }
                 0
             }
-            WM_ICON => { on_found(wp); 0 }
+            WM_ICON => { on_found(wp); 0 } wm::WM_CLOUD => { cloud::arrived(wm::CLOUD.take(wp)); 0 }
             WM_SEARCH => { on_search_step(h, wm::SEARCH.take(wp)); 0 }
             wm::WM_GONE => { drop_hits(h, wm::GONE.take(wp)); 0 }
             WM_LOOK => { look(); 0 }
@@ -367,7 +367,7 @@ pub(crate) unsafe extern "system" fn proc(h: HWND, m: u32, wp: WPARAM, lp: LPARA
             wm::WM_CLIPCUE => { clipcue::refresh(); 0 }
             WM_TIMER if wp == MOVE_TIMER => { finish_move(h); 0 }
             WM_TIMER if wp == CLOSE_TIMER => { finish_close(h); 0 }
-            WM_TIMER if !desk() && wp == 11 => { refresh_if_changed(h); 0 }
+            WM_TIMER if !desk() && wp == 11 => { refresh_if_changed(h); cloud::sweep(h); 0 } WM_TIMER if wp == cloud::TIMER => { cloud::sweep(h); 0 }
             WM_TIMER if !desk() && wp == RESORT_TIMER => {
                 KillTimer(h, RESORT_TIMER);
                 // a name box was open: try again shortly

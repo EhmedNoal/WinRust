@@ -35,7 +35,7 @@ pub(crate) unsafe fn on_notify(h: HWND, lp: LPARAM) -> LRESULT {
                                 if labels.len() != n { labels.resize(n, String::new()); }
                                 if labels[i].is_empty() { labels[i] = ui::thumb_label(list, &shown_name(&r.name, false)); }
                                 labels[i].clone()
-                            }, 0 => shown_name(&r.name, desk()), 1 => date_text(r.shown_time()), 2 => type_text(&r.name, r.dir), _ if r.size == SIZE_UNKNOWN => String::new(), _ => size_text(r.size) } };
+                            }, 0 => shown_name(&r.name, desk()), 1 => date_text(r.shown_time()), 2 => type_text(&r.name, r.dir), 4 => cloud::text_of(&r.name), _ if r.size == SIZE_UNKNOWN => String::new(), _ => size_text(r.size) } };
                         let u: Vec<u16> = s.encode_utf16().take(utf16_prefix_len(&s, it.cchTextMax as usize - 1)).collect();
                         ptr::copy_nonoverlapping(u.as_ptr(), it.pszText, u.len());
                         *it.pszText.add(u.len()) = 0;
@@ -122,6 +122,7 @@ pub(crate) unsafe fn on_notify(h: HWND, lp: LPARAM) -> LRESULT {
             LVN_COLUMNCLICK => {
                 if showing_drives() { return 0; } // volumes stay in drive-letter order
                 let c = (*(lp as *const NMLISTVIEW)).iSubItem as usize;
+                if c == cloud::COLUMN { return 0; } // the statuses come in one by one: nothing to sort by
                 let asc = if SORT_COL.load(Relaxed) == c { !SORT_ASC.load(Relaxed) } else { true };
                 sort_column(h, list, c, asc);
             }

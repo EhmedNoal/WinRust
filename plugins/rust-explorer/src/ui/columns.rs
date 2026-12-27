@@ -71,12 +71,14 @@ pub unsafe fn fit_browser_columns(list: HWND) {
 
 pub(crate) unsafe fn fit_browser_columns_w(list: HWND, client_width: i32) {
     if client_width <= 0 { return; } // not sized yet: the columns wait for the first WM_SIZE
+    let status = crate::cloud::width(columns_right(client_width));
+    if SendMessageW(list, LVM_GETCOLUMNWIDTH, crate::cloud::COLUMN, 0) as i32 != status { SendMessageW(list, LVM_SETCOLUMNWIDTH, crate::cloud::COLUMN, status as isize); }
     let (mut want, mut min) = (COL_W.with(|c| c.get()), COL_MIN.with(|c| c.get()));
     if want == [0; 3] {
         want = [1, 2, 3].map(|k| SendMessageW(list, LVM_GETCOLUMNWIDTH, k, 0) as i32);
         min = want;
     }
-    let widths = column_widths(columns_right(client_width), want, min, sc(200), column_order(ST.with_borrow(|st| this_pc(&st.dir)) && !searching()));
+    let widths = column_widths(columns_right(client_width) - status, want, min, sc(200), column_order(ST.with_borrow(|st| this_pc(&st.dir)) && !searching()));
     let cur = widths_now(list);
     if widths == cur { return; }
     set_widths(list, cur, widths);
@@ -134,7 +136,8 @@ pub(crate) unsafe fn columns_resizable(list: HWND) -> bool {
     let mut cr: RECT = std::mem::zeroed();
     GetClientRect(list, &mut cr);
     let min = COL_MIN.with(|c| c.get());
-    min != [0; 3] && columns_right(cr.right) >= sc(200) + min.iter().sum::<i32>()
+    let right = columns_right(cr.right);
+    min != [0; 3] && right - crate::cloud::width(right) >= sc(200) + min.iter().sum::<i32>()
 }
 
 /// Applies a divider drag on the list: from the widths `from` it began with, column `k` goes to `target` px within the
