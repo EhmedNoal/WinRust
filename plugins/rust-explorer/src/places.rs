@@ -118,6 +118,21 @@ pub(super) fn saved_place() -> Option<(bool, RECT)> {
     (!unsafe { MonitorFromRect(&r, MONITOR_DEFAULTTONULL) }.is_null()).then_some((max, r))
 }
 
+/// Shows the new window where it was last closed.
+pub(super) fn show_at_saved_place(h: HWND) {
+    let Some((max, r)) = saved_place() else { unsafe { ShowWindow(h, SW_SHOWNORMAL) }; return };
+    // the same API that saved it: rcNormalPosition is in work-area coordinates, which CreateWindow does not use
+    let mut wp: WINDOWPLACEMENT = unsafe { std::mem::zeroed() };
+    wp.length = size_of::<WINDOWPLACEMENT>() as u32;
+    wp.rcNormalPosition = r;
+    // Hidden first: the window was made on the monitor under the pointer. When the saved place is on one with another scaling,
+    // the move there resizes the window (WM_DPICHANGED); the second call, on that monitor already, gives it the saved size.
+    for show in [SW_HIDE, if max { SW_SHOWMAXIMIZED } else { SW_SHOWNORMAL }] {
+        wp.showCmd = show as u32;
+        unsafe { SetWindowPlacement(h, &wp) };
+    }
+}
+
 /// The bar's actual edge wins over a stale work area left by its previous position.
 /// A bar temporarily slid offscreen for a fullscreen window still reserves its thickness.
 pub(super) fn bar_strips(side: winrust_common::style::Side, theme: winrust_common::style::Style, autohide: bool, b: RECT, sh: i32) -> (i32, i32) {
