@@ -103,10 +103,11 @@ pub(crate) unsafe extern "system" fn hdr_sub(h: HWND, m: u32, wp: WPARAM, lp: LP
             let mut ht: HDHITTESTINFO = std::mem::zeroed();
             ht.pt = POINT { x: (lp & 0xFFFF) as i16 as i32, y: ((lp >> 16) & 0xFFFF) as i16 as i32 };
             SendMessageW(h, HDM_HITTEST, 0, &mut ht as *mut _ as isize);
-            if ht.flags & HHT_ONDIVIDER != 0 {
+            if ht.flags & (HHT_ONDIVIDER | HHT_ONDIVOPEN) != 0 { // ONDIVOPEN: beside the hidden Status column
                 let list = GetParent(h);
-                let k = ht.iItem;
-                if m == WM_LBUTTONDOWN && (0..if fitted::on() { 5 } else { 4 }).contains(&k) && columns_resizable(list) {
+                let hidden = widths_now(list)[4] == 0; // no Status column: Size is the last one
+                let k = if hidden && ht.iItem == 4 { 3 } else { ht.iItem };
+                if m == WM_LBUTTONDOWN && (0..if fitted::on() { 5 } else if hidden { 3 } else { 4 }).contains(&k) && columns_resizable(list) {
                     let (k, from, x) = (k as usize, widths_now(list), ht.pt.x);
                     DRAG.set(Some(Drag { k, grip: x - from[..=k].iter().sum::<i32>(), from }));
                     SetCapture(h);

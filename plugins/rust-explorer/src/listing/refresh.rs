@@ -186,6 +186,7 @@ unsafe fn take_in_place(h: HWND, fresh: &[Row]) { unsafe {
     if !rows.is_empty() { crate::shell_badges::forget_answers(); }
     for &i in &rows { put(list, LVM_REDRAWITEMS, i, i as isize); }
     if let Some(biggest) = biggest { ui::folder_size_fits(main, biggest); } // the Size column may need more room
+    if avail_changed { cloud::soon(); }
     if avail_changed && SORT_COL.load(Relaxed) == 4 && !desk() && !ui::searching() { SetTimer(h, RESORT_TIMER, 120, None); }
     ui::status_dirty(h);
     details::refresh();

@@ -174,8 +174,10 @@ pub(super) unsafe fn on_timer(h: HWND, wp: WPARAM) -> Option<LRESULT> {
                 if thumbicons::has_pending() { thumbicons::drain(h); }
                 if rowicons::has_pending() { rowicons::drain(h); }
                 refresh_if_changed(h);
+                cloud::sweep(h);
                 return Some(0);
             }
+            w if w == cloud::TIMER => { cloud::sweep(h); return Some(0); }
             w if w == listing::pictures::DRAIN_TIMER => { listing::pictures::drain(h); return Some(0); }
             w if w == thumbicons::DRAIN_TIMER => { thumbicons::drain(h); return Some(0); }
             w if w == rowicons::DRAIN_TIMER => { rowicons::drain(h); return Some(0); }

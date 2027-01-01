@@ -77,14 +77,8 @@ pub(crate) fn state_at(path: &Path, attrs: u32) -> u8 {
     classified(attrs, reparse_only && cloud_reparse(path))
 }
 
-/// The column heading, worded as Windows Explorer words it (propsys.dll.mui, "Availability status").
-pub(crate) fn label() -> &'static str {
-    t!("Состояние доступности", "Availability status",
-        ar: "حالة التوفر", ja: "可用性の状態", pt: "Status de disponibilidade", zh: "可用性状态",
-        cs: "Stav dostupnosti", es: "Estado de disponibilidad", de: "Verfügbarkeitsstatus",
-        fr: "État de disponibilité", tr: "Kullanılabilirlik durumu", tw: "可用性狀態",
-        ko: "가용성 상태", uk: "Стан доступності", pl: "Stan dostępności")
-}
+/// The column heading. The cell shows what the sync program says (`cloud`), the order of a sort comes from the state here.
+pub(crate) fn label() -> &'static str { crate::cloud::title() }
 
 /// The heading of the availability column: empty on This PC, whose rows are drives.
 pub(crate) fn header(drives: bool) -> &'static str {
